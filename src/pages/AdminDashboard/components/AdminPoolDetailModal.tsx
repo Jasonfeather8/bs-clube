@@ -80,10 +80,17 @@ export default function AdminPoolDetailModal({ isOpen, category, detail, isLoadi
   }, [category?.poolId]);
 
   const participants = detail?.participants ?? [];
+  const rounds = [...(detail?.rounds ?? [])].sort((a, b) => a.roundNumber - b.roundNumber);
+  const hasResult = rounds.length > 0;
+  // Com rodada publicada a lista vira ranking: mais acertos primeiro e, no empate, ordem alfabética,
+  // igual ao ranking da tela de Resultados. Sem rodada publicada, mantém a ordem de aposta.
   const filtered = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return participants;
-    return participants.filter((participant) => {
+    const ranked = hasResult
+      ? [...participants].sort((a, b) => (b.hits !== a.hits ? b.hits - a.hits : a.name.localeCompare(b.name)))
+      : participants;
+    if (!term) return ranked;
+    return ranked.filter((participant) => {
       const numbersText = participant.numbers.map((number) => String(number).padStart(2, '0')).join(' ');
       return (
         participant.name.toLowerCase().includes(term) ||
@@ -98,8 +105,6 @@ export default function AdminPoolDetailModal({ isOpen, category, detail, isLoadi
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const rounds = [...(detail?.rounds ?? [])].sort((a, b) => a.roundNumber - b.roundNumber);
-  const hasResult = rounds.length > 0;
   const currentRound = detail?.pool.currentRound ?? category?.currentRound ?? 0;
   const maxRounds = detail?.pool.maxRounds ?? category?.maxRounds ?? 20;
   const poolStatus = detail?.pool.status ?? category?.poolStatus ?? '';
