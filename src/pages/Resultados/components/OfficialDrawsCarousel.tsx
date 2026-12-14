@@ -15,7 +15,7 @@ export default function OfficialDrawsCarousel({
   onSelectDraw,
   isLoading,
 }: OfficialDrawsCarouselProps) {
-  const { scrollRef, thumb, contentProps, trackProps, thumbProps } = useHorizontalScrollDrag({
+  const { scrollRef, thumbRef, thumb, isDragging, contentProps, trackProps, thumbProps } = useHorizontalScrollDrag({
     resetKey: rounds.length,
     enabled: !isLoading && rounds.length > 0,
   });
@@ -57,6 +57,7 @@ export default function OfficialDrawsCarousel({
       <div
         ref={scrollRef}
         {...contentProps}
+        style={isDragging ? { scrollSnapType: 'none' } : undefined}
         className="flex space-x-4 overflow-x-auto hide-scrollbar pb-2 snap-x cursor-grab active:cursor-grabbing"
       >
         {rounds.map((round) => {
@@ -134,9 +135,10 @@ export default function OfficialDrawsCarousel({
           className="mt-3 h-2 w-full rounded-full bg-slate-800"
         >
           <div
+            ref={thumbRef}
             {...thumbProps}
-            style={{ width: `${thumb.width}px`, transform: `translateX(${thumb.left}px)` }}
-            className="h-2 rounded-full bg-slate-500 hover:bg-slate-400 transition-colors cursor-grab active:cursor-grabbing touch-none"
+            style={{ width: `${thumb.width}px` }}
+            className="h-2 rounded-full bg-slate-500 hover:bg-slate-400 transition-colors cursor-grab active:cursor-grabbing touch-none will-change-transform"
           />
         </div>
       )}
