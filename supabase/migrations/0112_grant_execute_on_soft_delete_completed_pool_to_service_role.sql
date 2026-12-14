@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.soft_delete_completed_pool(uuid) TO service_role

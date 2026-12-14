@@ -1,0 +1,1 @@
+DROP POLICY "pools_public_select" ON public.pools

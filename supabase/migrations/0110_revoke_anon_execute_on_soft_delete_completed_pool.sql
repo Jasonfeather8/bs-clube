@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.soft_delete_completed_pool(uuid) FROM anon

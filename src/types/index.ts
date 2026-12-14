@@ -158,6 +158,37 @@ export interface PoolRound {
   publishedAt: string;
 }
 
+export interface PoolResultWinner {
+  name: string;
+  numbers: number[];
+  hits: number;
+  amount: number;
+}
+
+export interface PoolResult {
+  poolId: string;
+  poolName: string;
+  status: string;
+  currentRound: number;
+  maxRounds: number;
+  settledAt: string | null;
+  contest: string;
+  drawDate: string;
+  participants: number;
+  totalSlots: number;
+  prizeTotal: number;
+  winnerCount: number;
+  winners: PoolResultWinner[];
+}
+
+export interface AdminDeletedPool {
+  id: string;
+  name: string;
+  deletedAt: string;
+  settledAt: string | null;
+  daysUntilPurge: number;
+}
+
 export type PixKeyType = 'cpf' | 'email' | 'phone' | 'random';
 
 export interface UserProfile {

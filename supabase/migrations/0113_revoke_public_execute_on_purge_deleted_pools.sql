@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.purge_deleted_pools() FROM PUBLIC

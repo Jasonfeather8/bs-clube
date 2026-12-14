@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useUserBets } from '../../../hooks/useBets';
 import { useGames, useResultsGames } from '../../../hooks/useGames';
 import { useActiveQuotas } from '../../../hooks/useQuotas';
+import { resolveGameAction } from '../utils/gameAction';
 
 export type FilterCategory = 'todos' | 'meus' | string;
 
@@ -26,9 +27,17 @@ export function useHomeLobby() {
   const filteredClosedGames = useMemo(() => closedGames.filter(matchesFilter), [closedGames, filterState, subscribedGames]);
 
   const handlePlayAction = (gameId?: string) => {
-    const game = games.find((item) => item.id === gameId);
-    if (game?.isUnavailable) return;
-    navigate('/selecao-dezenas', { state: { from: '/selecao-dezenas', bolaoId: gameId } });
+    const game = games.find((item) => item.id === gameId) ?? closedGames.find((item) => item.id === gameId);
+    if (!game) return;
+    const isSubscribed = subscribedGames.includes(game.id);
+    const action = resolveGameAction(game, isSubscribed);
+    if (action.destination === 'results') {
+      navigate(`/resultados/${game.id}`);
+      return;
+    }
+    if (!action.disabled) {
+      navigate('/selecao-dezenas', { state: { from: '/selecao-dezenas', bolaoId: game.id } });
+    }
   };
 
   return {

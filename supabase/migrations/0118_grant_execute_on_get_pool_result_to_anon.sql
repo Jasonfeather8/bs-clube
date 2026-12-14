@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.get_pool_result(uuid) TO anon

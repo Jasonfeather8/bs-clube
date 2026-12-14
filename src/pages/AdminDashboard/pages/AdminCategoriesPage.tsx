@@ -1,10 +1,17 @@
 import React from 'react';
 import { useAdmin } from '../context/AdminContext';
 import CategoriesManagementTable from '../components/CategoriesManagementTable';
+import DeletedPoolsPanel from '../components/DeletedPoolsPanel';
 
 export default function AdminCategoriesPage() {
   const {
     categories,
+    deletedPools,
+    isDeletedPoolsLoading,
+    isPurgingDeletedPools,
+    isDeletingPool,
+    handleSoftDeleteCompletedPool,
+    handlePurgeDeletedPool,
     categoryTotalCount,
     categoryPage,
     categoryTotalPages,
@@ -48,8 +55,10 @@ export default function AdminCategoriesPage() {
         onViewDetails={(category) => setPoolDetailCategory(category)}
         onToggleCategoryStatus={handleToggleCategoryStatus}
         onDeleteCategory={handleDeleteCategory}
-        isBusy={isDeletingCategory || isTogglingCategoryStatus}
+        onSoftDeleteCompletedPool={handleSoftDeleteCompletedPool}
+        isBusy={isDeletingCategory || isTogglingCategoryStatus || isDeletingPool}
       />
+      <DeletedPoolsPanel pools={deletedPools} isLoading={isDeletedPoolsLoading} isBusy={isPurgingDeletedPools} onPurge={handlePurgeDeletedPool} />
     </div>
   );
 }

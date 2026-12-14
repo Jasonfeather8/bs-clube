@@ -1,5 +1,6 @@
 import React from 'react';
 import { Game } from '../../../types';
+import { resolveGameAction } from '../utils/gameAction';
 
 interface DesktopGameTableProps {
   games: Game[];
@@ -42,6 +43,7 @@ export default function DesktopGameTable({
         <tbody className="divide-y divide-slate-800/60 text-xs">
           {games.map((game) => {
             const isSubscribed = authMode === 'auth' && subscribedGames.includes(game.id);
+            const action = resolveGameAction(game, isSubscribed);
             const percentFilled = Math.min(
               100,
               Math.round((game.inscritosAtuais / game.inscritosMax) * 100)
@@ -50,8 +52,8 @@ export default function DesktopGameTable({
             return (
               <tr
                 key={game.id}
-                onClick={() => !game.isUnavailable && onPlayAction(game.id)}
-                className={`transition-all group ${game.isUnavailable ? 'opacity-80' : 'cursor-pointer'} ${
+                onClick={() => !action.disabled && onPlayAction(game.id)}
+                className={`transition-all group ${action.disabled ? 'opacity-80' : 'cursor-pointer'} ${
                   isSubscribed
                     ? 'bg-emerald-950/40 hover:bg-emerald-950/60 border-l-4 border-l-emerald-500 font-bold text-white shadow-inner'
                     : 'hover:bg-slate-900/60 text-slate-300 font-normal'
@@ -190,17 +192,17 @@ export default function DesktopGameTable({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!game.isUnavailable) onPlayAction(game.id);
-                      }}
-                      disabled={game.isUnavailable}
-                      aria-label={`${game.isUnavailable ? 'Indisponível' : isSubscribed ? 'Ver jogo' : 'Participar'} do bolão ${game.nome}`}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center space-x-1.5 ${game.isUnavailable ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'cursor-pointer'} ${
-                      isSubscribed
+                      if (!action.disabled) onPlayAction(game.id);
+                    }}
+                    disabled={action.disabled}
+                    aria-label={`${action.destination === 'results' ? 'Ver resultados' : isSubscribed ? 'Ver jogo' : 'Participar'} do bolão ${game.nome}`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center space-x-1.5 ${action.disabled ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'cursor-pointer'} ${
+                      isSubscribed && action.destination === 'play'
                         ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-950/50'
                         : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
                     }`}
                   >
-                    <span>{game.isUnavailable ? 'Indisponível' : isSubscribed ? 'Ver Jogo' : 'Participar'}</span>
+                    <span>{action.label}</span>
                     <i className="fa-solid fa-chevron-right text-[10px]"></i>
                   </button>
                 </td>

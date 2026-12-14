@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.get_pool_result(uuid) FROM PUBLIC

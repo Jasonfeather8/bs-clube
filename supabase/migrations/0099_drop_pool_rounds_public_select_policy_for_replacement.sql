@@ -1,0 +1,1 @@
+DROP POLICY "pool_rounds_public_select" ON public.pool_rounds

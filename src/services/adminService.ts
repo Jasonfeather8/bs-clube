@@ -22,6 +22,7 @@ import {
   AdminUserPrize,
   AdminUserWithdrawal,
   AdminUserTransaction,
+  AdminDeletedPool,
 } from '../types';
 
 type Row = Record<string, any>;
@@ -367,6 +368,43 @@ export const adminService = {
     return mapUser({ ...data, ...(wallets.get(String(id)) ?? {}) });
   },
 
+  async softDeleteCompletedPool(poolId: string): Promise<void> {
+    await requireAdmin();
+    const { error } = await supabase.rpc('soft_delete_completed_pool', { p_pool_id: poolId });
+    if (error) throw error;
+  },
+
+  async getDeletedPools(): Promise<AdminDeletedPool[]> {
+    await requireAdmin();
+    // O expurgo é sob demanda: ao abrir a lixeira, removemos os registros que já passaram da carência.
+    const { error: purgeError } = await supabase.rpc('purge_deleted_pools');
+    if (purgeError) throw purgeError;
+    const { data, error } = await supabase
+      .from('pools')
+      .select('id, name, deleted_at, settled_at')
+      .not('deleted_at', 'is', null)
+      .order('deleted_at', { ascending: true });
+    if (error) throw error;
+    const now = Date.now();
+    return (data ?? []).map((row) => {
+      const deletedAt = String(row.deleted_at ?? '');
+      return {
+        id: String(row.id),
+        name: String(row.name ?? ''),
+        deletedAt,
+        settledAt: typeof row.settled_at === 'string' ? row.settled_at : null,
+        daysUntilPurge: Math.max(0, Math.ceil((new Date(deletedAt).getTime() + 7 * 24 * 60 * 60 * 1000 - now) / (24 * 60 * 60 * 1000))),
+      };
+    });
+  },
+
+  async purgeDeletedPools(): Promise<number> {
+    await requireAdmin();
+    const { data, error } = await supabase.rpc('purge_deleted_pools');
+    if (error) throw error;
+    return Number(data ?? 0);
+  },
+
   async getCategories({ page, pageSize, status, month }: AdminCategoriesQuery): Promise<AdminCategoriesPage> {
     await requireAdmin();
     const safePageSize = Math.max(1, Math.min(pageSize || ADMIN_CATEGORIES_PAGE_SIZE, 50));
@@ -376,6 +414,7 @@ export const adminService = {
     let categoriesQuery = supabase
       .from('pool_categories')
       .select(categorySelect, { count: 'exact' })
+      .is('pools.deleted_at', null)
       .order('created_at', { ascending: false })
       .range(from, to)
       .in('pools.status', status === 'open' ? ['open', 'late_registration'] : [status]);

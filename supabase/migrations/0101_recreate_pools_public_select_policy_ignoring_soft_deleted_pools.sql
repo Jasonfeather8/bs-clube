@@ -1,0 +1,1 @@
+CREATE POLICY "pools_public_select" ON public.pools AS PERMISSIVE FOR SELECT TO anon, authenticated USING ((((status = ANY (ARRAY['open'::text, 'late_registration'::text, 'closed'::text, 'completed'::text]))) AND deleted_at IS NULL) OR is_admin())

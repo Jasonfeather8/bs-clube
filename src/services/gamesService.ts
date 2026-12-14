@@ -62,6 +62,7 @@ export const gamesService = {
     const { data, error } = await supabase
       .from('pools')
       .select(poolSelect)
+      .is('deleted_at', null)
       .in('status', ['open', 'late_registration'])
       .order('created_at', { ascending: false });
     if (error) throw error;
@@ -72,6 +73,7 @@ export const gamesService = {
     const { data, error } = await supabase
       .from('pools')
       .select(poolSelect)
+      .is('deleted_at', null)
       .in('status', ['open', 'late_registration', 'closed', 'completed'])
       .order('created_at', { ascending: false });
     if (error) throw error;
@@ -83,6 +85,7 @@ export const gamesService = {
     const { data, error } = await supabase
       .from('pools')
       .select(poolSelect)
+      .is('deleted_at', null)
       .in('status', ['open', 'late_registration', 'closed', 'completed'])
       .order('created_at', { ascending: false });
     if (error) throw error;
@@ -90,7 +93,7 @@ export const gamesService = {
   },
 
   async getById(id: string): Promise<Game | null> {
-    const { data, error } = await supabase.from('pools').select(poolSelect).eq('id', id).maybeSingle();
+    const { data, error } = await supabase.from('pools').select(poolSelect).eq('id', id).is('deleted_at', null).maybeSingle();
     if (error) throw error;
     return data ? mapPool(data) : null;
   },

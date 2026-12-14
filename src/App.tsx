@@ -7,6 +7,7 @@ import AuthPage from './pages/Auth';
 import HomeLogada from './pages/HomeLogada';
 import SelecaoDezenas from './pages/SelecaoDezenas';
 import Resultados from './pages/Resultados';
+import ResultadoBolao from './pages/ResultadoBolao';
 import Carteira from './pages/Carteira';
 import Perfil from './pages/Perfil';
 import MeusJogos from './pages/MeusJogos';
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/selecao-dezenas" element={<SelecaoDezenas />} />
         <Route path="/jogar" element={<Navigate to="/selecao-dezenas" replace />} />
         <Route path="/resultados" element={<Resultados />} />
+        <Route path="/resultados/:poolId" element={<ResultadoBolao />} />
         <Route element={<RequireAuth />}>
           <Route path="/carteira" element={<Carteira />} />
           <Route path="/perfil" element={<Perfil />} />

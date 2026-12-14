@@ -1,0 +1,1 @@
+DROP POLICY "draws_public_select" ON public.draws

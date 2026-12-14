@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.purge_deleted_pools() TO service_role

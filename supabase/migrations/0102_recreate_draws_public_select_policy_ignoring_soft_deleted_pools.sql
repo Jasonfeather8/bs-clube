@@ -1,0 +1,1 @@
+CREATE POLICY "draws_public_select" ON public.draws AS PERMISSIVE FOR SELECT TO anon, authenticated USING ((is_published = true) OR is_admin() OR (EXISTS (SELECT 1 FROM public.pools WHERE ((pools.draw_id = draws.id) AND (pools.status = ANY (ARRAY['open'::text, 'late_registration'::text, 'closed'::text, 'completed'::text])) AND pools.deleted_at IS NULL))))

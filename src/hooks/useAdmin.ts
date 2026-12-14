@@ -1,17 +1,19 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { adminService } from '../services/adminService';
-import { RESULTS_GAMES_QUERY_KEY } from './useGames';
+import { RESULTS_GAMES_QUERY_KEY, RANKING_GAMES_QUERY_KEY } from './useGames';
 import { RANKINGS_QUERY_KEY } from './useRankings';
+import { POOL_RESULT_QUERY_KEY } from './usePoolResult';
 import { WALLET_BALANCE_KEY } from './useWallet';
 import { PRIZE_AWARDS_QUERY_KEY } from './usePrizeAwards';
 import { OWN_BETS_KEY } from './useBets';
-import { AdminCategoryInput, AdminCategoryStatus, AdminUserStatus, PrizeSettings, PublishRoundInput } from '../types';
+import { AdminCategoryInput, AdminCategoryStatus, AdminDeletedPool, AdminUserStatus, PrizeSettings, PublishRoundInput } from '../types';
 
 export const ADMIN_METRICS_KEY = ['admin', 'metrics'];
 export const ADMIN_WITHDRAWALS_KEY = ['admin', 'withdrawals'];
 export const ADMIN_USERS_KEY = ['admin', 'users'];
 export const ADMIN_CATEGORIES_KEY = ['admin', 'categories'];
+export const ADMIN_DELETED_POOLS_KEY = ['admin', 'deleted-pools'];
 export const ADMIN_RESULT_DETAILS_KEY = ['admin', 'result-details'];
 export const ADMIN_POOL_PARTICIPANTS_KEY = ['admin', 'pool-participants'];
 export const ADMIN_USER_DETAILS_KEY = ['admin', 'user-details'];
@@ -120,6 +122,47 @@ export function useAdminCategories({ page, status, month }: { page: number; stat
     enabled: Boolean(user) && role === 'admin',
     placeholderData: (previousData) => previousData,
     staleTime: 1000 * 30,
+  });
+}
+
+export function useAdminDeletedPools() {
+  const { user, role } = useAuth();
+  return useQuery({
+    queryKey: ADMIN_DELETED_POOLS_KEY,
+    queryFn: () => adminService.getDeletedPools(),
+    enabled: Boolean(user) && role === 'admin',
+    staleTime: 1000 * 30,
+  });
+}
+
+function invalidateDeletedPoolViews(queryClient: ReturnType<typeof useQueryClient>) {
+  [
+    ADMIN_CATEGORIES_KEY,
+    ADMIN_DELETED_POOLS_KEY,
+    ADMIN_METRICS_KEY,
+    ['games'],
+    RESULTS_GAMES_QUERY_KEY,
+    RANKING_GAMES_QUERY_KEY,
+    RANKINGS_QUERY_KEY,
+    POOL_RESULT_QUERY_KEY,
+    OWN_BETS_KEY,
+    ADMIN_USER_DETAILS_KEY,
+  ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+}
+
+export function useSoftDeleteCompletedPool() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (poolId: string) => adminService.softDeleteCompletedPool(poolId),
+    onSuccess: () => invalidateDeletedPoolViews(queryClient),
+  });
+}
+
+export function usePurgeDeletedPools() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => adminService.purgeDeletedPools(),
+    onSuccess: () => invalidateDeletedPoolViews(queryClient),
   });
 }
 

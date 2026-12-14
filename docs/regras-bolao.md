@@ -89,6 +89,11 @@ lugar de outra.
   Depois da apuração, nada é editável.
 - Um concurso pode ser compartilhado entre bolões diferentes (o `draws` é global); o vínculo do bolão com cada
   rodada é o que define o histórico.
+- **Excluir bolão concluído:** somente bolões com status `completed` podem ser excluídos, a partir de 7 dias
+  corridos de `settled_at`. A exclusão inicial é soft delete (`pools.deleted_at`), retirando o bolão da vitrine,
+  do ranking, da página de resultado e de Meus Jogos, mas mantendo os dados recuperáveis. Após mais 7 dias de
+  carência, o expurgo definitivo (apostas, prêmios e apuração) é disparado sob demanda quando o admin abre a
+  lista de bolões. Créditos já lançados na carteira não são estornados.
 
 ## Decisões já fechadas com o cliente
 

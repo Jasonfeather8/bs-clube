@@ -7,6 +7,9 @@ import {
   useAdminUsers,
   useToggleUserStatus,
   useAdminCategories,
+  useAdminDeletedPools,
+  useSoftDeleteCompletedPool,
+  usePurgeDeletedPools,
   useAdminResultDetails,
   useAdminPoolParticipants,
   useAdminUserDetails,
@@ -18,7 +21,7 @@ import {
   usePrizeSettings,
   useUpdatePrizeSettings,
 } from '../../../hooks/useAdmin';
-import { AdminCategory, AdminCategoryInput, AdminCategoryStatus, AdminRound, AdminUser, AdminWithdrawal, PrizeSettings, PublishRoundInput } from '../../../types';
+import { AdminCategory, AdminCategoryInput, AdminCategoryStatus, AdminDeletedPool, AdminRound, AdminUser, AdminWithdrawal, PrizeSettings, PublishRoundInput } from '../../../types';
 
 export function useAdminDashboardState() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -48,6 +51,7 @@ export function useAdminDashboardState() {
   const totalPages = usersPage?.totalPages ?? 1;
   const totalCount = usersPage?.totalCount ?? 0;
   const { data: categoriesPage, isLoading: isCategoriesLoading } = useAdminCategories({ page: categoryPage, status: categoryStatusFilter, month: categoryMonthFilter });
+  const { data: deletedPools = [], isLoading: isDeletedPoolsLoading } = useAdminDeletedPools();
   const { data: resultDetails, isLoading: isResultDetailsLoading, error: resultDetailsError } = useAdminResultDetails(readOnlyResultCategory?.poolId);
   const { data: poolDetail, isLoading: isPoolDetailLoading, error: poolDetailError } = useAdminPoolParticipants(poolDetailCategory?.poolId);
   const { data: userDetails, isLoading: isUserDetailsLoading, error: userDetailsError } = useAdminUserDetails(userDetail?.id);
@@ -73,6 +77,8 @@ export function useAdminDashboardState() {
   const toggleCategoryStatusMutation = useToggleCategoryStatus();
   const publishPoolRoundMutation = usePublishPoolRound();
   const updatePrizeSettingsMutation = useUpdatePrizeSettings();
+  const softDeleteCompletedPoolMutation = useSoftDeleteCompletedPool();
+  const purgeDeletedPoolsMutation = usePurgeDeletedPools();
   const filteredUsers = users;
 
   const handleUserSearchChange = (term: string) => { setUserSearchTerm(term); setUserPage(1); };
@@ -150,6 +156,25 @@ export function useAdminDashboardState() {
     }
   };
 
+  const handleSoftDeleteCompletedPool = async (category: AdminCategory) => {
+    if (!category.poolId) return;
+    try {
+      await softDeleteCompletedPoolMutation.mutateAsync(category.poolId);
+      setAlertConfig({ title: 'Bolão enviado à lixeira', msg: `O bolão "${category.name}" saiu da vitrine. Os dados ficarão recuperáveis por 7 dias antes do expurgo definitivo.`, icon: 'fa-trash text-rose-400' });
+    } catch (err: any) {
+      setAlertConfig({ title: 'Erro ao excluir bolão', msg: err?.message || 'Não foi possível enviar o bolão à lixeira.', icon: 'fa-triangle-exclamation text-rose-400' });
+    }
+  };
+
+  const handlePurgeDeletedPool = async (pool: AdminDeletedPool) => {
+    try {
+      const purgedCount = await purgeDeletedPoolsMutation.mutateAsync();
+      setAlertConfig({ title: 'Expurgo concluído', msg: purgedCount > 0 ? `${purgedCount} bolão(ões) com carência encerrada foram apagados definitivamente.` : `O bolão "${pool.name}" ainda está na carência de 7 dias ou já foi expurgado.`, icon: 'fa-trash-can text-rose-400' });
+    } catch (err: any) {
+      setAlertConfig({ title: 'Erro no expurgo', msg: err?.message || 'Não foi possível excluir definitivamente os bolões liberados.', icon: 'fa-triangle-exclamation text-rose-400' });
+    }
+  };
+
   const handleUpdatePrizeSettings = async (settings: PrizeSettings) => {
     try {
       await updatePrizeSettingsMutation.mutateAsync(settings);
@@ -184,12 +209,14 @@ export function useAdminDashboardState() {
     userStatusFilter, setUserStatusFilter: handleUserStatusFilterChange, page: userPage, totalPages, totalCount, setPage: setUserPage,
     categoryStatusFilter, setCategoryStatusFilter: handleCategoryStatusFilterChange, categoryMonthFilter, setCategoryMonthFilter: handleCategoryMonthFilterChange, categoryPage, categoryTotalPages, categoryTotalCount, setCategoryPage,
     metrics, isMetricsLoading, withdrawals, pendingWithdrawals, isWithdrawalsLoading, users, filteredUsers, isUsersLoading,
-    categories, isCategoriesLoading, isProcessingWithdrawal: approveWithdrawalMutation.isPending || rejectWithdrawalMutation.isPending,
+    categories, isCategoriesLoading, deletedPools, isDeletedPoolsLoading, isProcessingWithdrawal: approveWithdrawalMutation.isPending || rejectWithdrawalMutation.isPending,
     isCreatingCategory: createCategoryMutation.isPending || updateCategoryMutation.isPending,
     isDeletingCategory: deleteCategoryMutation.isPending,
     isTogglingCategoryStatus: toggleCategoryStatusMutation.isPending,
     isUpdatingPrizeSettings: updatePrizeSettingsMutation.isPending,
     isPublishingRound: publishPoolRoundMutation.isPending,
-    handleApproveWithdrawal, handleRejectWithdrawal, handleToggleUser, handleCreateCategory, handleUpdateCategory, handleToggleCategoryStatus, handleDeleteCategory, handleUpdatePrizeSettings, handlePublishRound,
+    isDeletingPool: softDeleteCompletedPoolMutation.isPending,
+    isPurgingDeletedPools: purgeDeletedPoolsMutation.isPending,
+    handleApproveWithdrawal, handleRejectWithdrawal, handleToggleUser, handleCreateCategory, handleUpdateCategory, handleToggleCategoryStatus, handleDeleteCategory, handleSoftDeleteCompletedPool, handlePurgeDeletedPool, handleUpdatePrizeSettings, handlePublishRound,
   };
 }

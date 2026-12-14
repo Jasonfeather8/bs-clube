@@ -21,6 +21,7 @@ interface CategoriesManagementTableProps {
   onViewDetails: (category: AdminCategory) => void;
   onToggleCategoryStatus: (category: AdminCategory) => void;
   onDeleteCategory: (category: AdminCategory) => void;
+  onSoftDeleteCompletedPool: (category: AdminCategory) => void;
   isBusy?: boolean;
 }
 
@@ -43,6 +44,7 @@ export default function CategoriesManagementTable({
   onViewDetails,
   onToggleCategoryStatus,
   onDeleteCategory,
+  onSoftDeleteCompletedPool,
   isBusy = false,
 }: CategoriesManagementTableProps) {
   const formatCurrency = (val: number) => `R$ ${val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -96,6 +98,9 @@ export default function CategoriesManagementTable({
                 const completed = category.poolStatus === 'completed';
                 const closed = category.poolStatus === 'closed';
                 const inactive = category.poolStatus === 'inactive';
+                const graceEnd = category.settledAt ? new Date(new Date(category.settledAt).getTime() + 7 * 24 * 60 * 60 * 1000) : null;
+                const deleteAvailable = Boolean(graceEnd && Number.isFinite(graceEnd.getTime()) && Date.now() >= graceEnd.getTime());
+                const deleteAvailableDate = graceEnd && Number.isFinite(graceEnd.getTime()) ? graceEnd.toLocaleDateString('pt-BR') : 'data de conclusão não disponível';
                 const openDetails = () => onViewDetails(category);
                 return <tr
                   key={category.id}
@@ -125,6 +130,7 @@ export default function CategoriesManagementTable({
                       {inactive && <button type="button" onClick={() => onToggleCategoryStatus(category)} disabled={isBusy} className="px-2.5 py-1.5 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 text-[10px] font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Reativar ${category.name}`} title="Reativar"><i className="fa-solid fa-rotate-left"></i></button>}
                       {!completed && <button type="button" onClick={() => { if (window.confirm(`Excluir o bolão "${category.name}"? Esta ação não pode ser desfeita.`)) onDeleteCategory(category); }} disabled={isBusy} className="px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-[10px] font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Excluir ${category.name}`} title="Excluir"><i className="fa-solid fa-trash"></i></button>}
                       {completed && <button type="button" onClick={() => onViewResult(category)} disabled={isBusy} className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:border-amber-400 text-[10px] font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Ver resultado de ${category.name}`} title="Ver resultado"><i className="fa-solid fa-eye"></i></button>}
+                      {completed && <button type="button" onClick={() => { if (window.confirm(`Enviar o bolão "${category.name}" para a lixeira? Ele sairá da vitrine, do ranking e de Meus Jogos. Os dados ficarão recuperáveis por 7 dias; depois disso, a exclusão será definitiva.`)) onSoftDeleteCompletedPool(category); }} disabled={isBusy || !deleteAvailable} className="px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-[10px] font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:cursor-not-allowed disabled:opacity-50" aria-label={deleteAvailable ? `Enviar ${category.name} para a lixeira` : `Exclusão liberada em ${deleteAvailableDate}`} title={deleteAvailable ? 'Enviar para a lixeira' : `Exclusão liberada em ${deleteAvailableDate}`}><i className="fa-solid fa-trash"></i></button>}
                     </div>
                   </td>
                 </tr>;
