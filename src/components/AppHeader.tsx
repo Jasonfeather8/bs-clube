@@ -20,9 +20,9 @@ export default function AppHeader() {
             <i className="fa-solid fa-clover" aria-hidden="true" />
           </div>
           <div className="flex flex-col min-w-0">
-            <h1 className="font-heading font-black text-lg sm:text-xl text-white leading-none tracking-tight flex items-center gap-1">
+            <span className="font-heading font-black text-lg sm:text-xl text-white leading-none tracking-tight flex items-center gap-1">
               <span>BS Club</span>
-            </h1>
+            </span>
             <span className="text-[9px] sm:text-[11px] text-slate-400 font-medium hidden sm:block">
               Bolões da Mega-Sena no Pix
             </span>

@@ -2,43 +2,65 @@ import { useMemo, useState } from 'react';
 import { useOwnBets } from '../../../hooks/useBets';
 import { OwnBet } from '../../../types';
 
-export type MeusJogosFilter = 'all' | 'running' | 'result' | 'prized';
+interface PoolOption {
+  id: string;
+  name: string;
+}
+
+interface PoolBetsGroupData {
+  poolId: string;
+  poolName: string;
+  contest: string;
+  bets: OwnBet[];
+}
 
 export function useMeusJogos() {
   const { data: bets = [], isLoading, isError, refetch } = useOwnBets();
-  const [filter, setFilter] = useState<MeusJogosFilter>('all');
-  const [selectedBet, setSelectedBet] = useState<OwnBet | null>(null);
+  const [selectedPoolId, setSelectedPoolId] = useState('all');
 
-  const summary = useMemo(() => {
-    const totalWagered = bets.reduce((sum, bet) => sum + bet.cotaPrice, 0);
-    const prizesAmount = bets.reduce((sum, bet) => sum + bet.prizeAmount, 0);
-    const prizesCount = bets.filter((bet) => bet.prizeAmount > 0).length;
-    return { betsCount: bets.length, totalWagered, prizesAmount, prizesCount };
+  const poolOptions = useMemo(() => {
+    const seen = new Set<string>();
+    return bets.reduce<PoolOption[]>((options, bet) => {
+      if (!seen.has(bet.poolId)) {
+        seen.add(bet.poolId);
+        options.push({ id: bet.poolId, name: bet.poolName });
+      }
+      return options;
+    }, []);
   }, [bets]);
 
-  const filteredBets = useMemo(() => {
-    switch (filter) {
-      case 'running':
-        return bets.filter((bet) => bet.poolStatus !== 'completed');
-      case 'result':
-        return bets.filter((bet) => bet.roundsPublished > 0);
-      case 'prized':
-        return bets.filter((bet) => bet.prizeAmount > 0);
-      default:
-        return bets;
-    }
-  }, [bets, filter]);
+  const groups = useMemo(() => {
+    const grouped = new Map<string, PoolBetsGroupData>();
+    bets.forEach((bet) => {
+      const existingGroup = grouped.get(bet.poolId);
+      if (existingGroup) {
+        existingGroup.bets.push(bet);
+      } else {
+        grouped.set(bet.poolId, {
+          poolId: bet.poolId,
+          poolName: bet.poolName,
+          contest: bet.contest,
+          bets: [bet],
+        });
+      }
+    });
+    return Array.from(grouped.values());
+  }, [bets]);
+
+  const filteredGroups = useMemo(
+    () => selectedPoolId === 'all' ? groups : groups.filter((group) => group.poolId === selectedPoolId),
+    [groups, selectedPoolId],
+  );
 
   return {
     bets,
-    filteredBets,
-    summary,
     isLoading,
     isError,
     refetch,
-    filter,
-    setFilter,
-    selectedBet,
-    setSelectedBet,
+    selectedPoolId,
+    setSelectedPoolId,
+    poolOptions,
+    groups,
+    filteredGroups,
   };
 }
