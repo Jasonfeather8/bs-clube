@@ -568,3 +568,14 @@ export interface AdminFinancialMetrics {
   premiosPercent: number;
   apostadoresAtivos: number;
 }
+
+export interface TestEmailInput {
+  to: string;
+  subject: string;
+  message: string;
+}
+
+export interface TestEmailResult {
+  id: string;
+  to: string;
+}

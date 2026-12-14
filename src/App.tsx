@@ -16,6 +16,7 @@ import AdminOverviewPage from './pages/AdminDashboard/pages/AdminOverviewPage';
 import AdminUsersPage from './pages/AdminDashboard/pages/AdminUsersPage';
 import AdminCategoriesPage from './pages/AdminDashboard/pages/AdminCategoriesPage';
 import AdminQuotasPage from './pages/AdminDashboard/pages/AdminQuotasPage';
+import AdminEmailTestPage from './pages/AdminDashboard/pages/AdminEmailTestPage';
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="usuarios" element={<AdminUsersPage />} />
           <Route path="categorias" element={<AdminCategoriesPage />} />
           <Route path="cotas" element={<AdminQuotasPage />} />
+          <Route path="teste-emails" element={<AdminEmailTestPage />} />
         </Route>
       </Route>
 

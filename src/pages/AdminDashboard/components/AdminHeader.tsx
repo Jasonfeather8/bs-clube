@@ -22,6 +22,10 @@ const VIEW_TITLES = {
     title: 'Bolões',
     sub: 'Configuração e monitoramento de bolões ativos na vitrine.',
   },
+  emails: {
+    title: 'Teste de emails',
+    sub: 'Envio de email de teste para validar a integração com a Resend.',
+  },
 };
 
 export default function AdminHeader({
@@ -33,12 +37,14 @@ export default function AdminHeader({
 }: AdminHeaderProps) {
   const location = useLocation();
 
-  const resolvedView: 'dashboard' | 'users' | 'categories' =
+  const resolvedView: 'dashboard' | 'users' | 'categories' | 'emails' =
     activeView ||
     (location.pathname.includes('/usuarios')
       ? 'users'
       : location.pathname.includes('/categorias')
       ? 'categories'
+      : location.pathname.includes('/teste-emails')
+      ? 'emails'
       : 'dashboard');
 
   const current = VIEW_TITLES[resolvedView];

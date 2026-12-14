@@ -131,6 +131,18 @@ export default function AdminSidebar({
             <span className={isCollapsed ? 'md:hidden' : ''}>Bolões</span>
           </NavLink>
 
+          <NavLink
+            to="/admin/teste-emails"
+            title={isCollapsed ? 'Teste de emails' : undefined}
+            onClick={() => onClose()}
+            className={({ isActive }) =>
+              `flex items-center px-6 py-3 ${isCollapsed ? 'md:px-0 md:justify-center' : ''} text-sm font-medium transition cursor-pointer ${isActive ? 'bg-emerald-500/10 text-emerald-400 border-r-4 border-emerald-500 font-semibold' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`
+            }
+          >
+            <i className="fa-solid fa-envelope w-5 text-left"></i>
+            <span className={isCollapsed ? 'md:hidden' : ''}>Teste de emails</span>
+          </NavLink>
+
           <div className={`px-6 mt-6 mb-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider ${isCollapsed ? 'md:hidden' : ''}`}>
             Atalhos
           </div>
