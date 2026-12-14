@@ -24,15 +24,15 @@ export default function NumberGrid({
   const isCardComplete = selectedNumbers.length === requiredNumbers;
 
   return (
-    <div>
+    <div id="selecao-de-numeros" className="scroll-mt-24">
       <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-4">
         <div>
-          <h3 className="font-heading text-lg font-black text-white uppercase tracking-wide flex items-center">
+          <h2 className="font-heading text-lg font-black text-white uppercase tracking-wide flex items-center">
             Monte seu Jogo
             <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded ml-2 normal-case font-medium">
               {requiredNumbers} Dezenas (1 a {totalBalls})
             </span>
-          </h3>
+          </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             Toque no número para marcar ou gere surpresinhas automáticas
           </p>

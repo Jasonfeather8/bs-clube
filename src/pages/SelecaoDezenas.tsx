@@ -2,6 +2,7 @@ import React from 'react';
 import AuthModal from '../components/AuthModal';
 import { useSelecaoDezenas } from './SelecaoDezenas/hooks/useSelecaoDezenas';
 import BolaoInfoCard from './SelecaoDezenas/components/BolaoInfoCard';
+import BettingHeadline from './SelecaoDezenas/components/BettingHeadline';
 import NumberGrid from './SelecaoDezenas/components/NumberGrid';
 import SavedGamesList from './SelecaoDezenas/components/SavedGamesList';
 import BottomConfirmationBar from './SelecaoDezenas/components/BottomConfirmationBar';
@@ -59,6 +60,11 @@ export default function SelecaoDezenas() {
     numberLimit,
   } = useSelecaoDezenas();
 
+  const scrollToNumberGrid = () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('selecao-de-numeros')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
   return (
     <div className="flex flex-col min-h-screen relative">
       {/* Toast Notification */}
@@ -79,6 +85,8 @@ export default function SelecaoDezenas() {
           onPoolChange={handlePoolChange}
           onOpenParticipants={openParticipants}
         />
+
+        <BettingHeadline onGoToNumbers={scrollToNumberGrid} />
 
         {/* Grade de Seleção de Números (1 a 60) */}
         <NumberGrid

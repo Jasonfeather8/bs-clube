@@ -7,7 +7,6 @@ export default function BottomNav() {
 
   const navItems = [
     { path: '/', icon: 'fa-house', label: 'Início' },
-    { path: '/selecao-dezenas', icon: 'fa-table-cells', label: 'Jogar' },
     { path: '/meus-jogos', icon: 'fa-ticket', label: 'Meus Jogos' },
     { path: '/resultados', icon: 'fa-trophy', label: 'Resultados' },
     { path: '/carteira', icon: 'fa-wallet', label: 'Carteira' },
@@ -18,7 +17,7 @@ export default function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 pb-safe">
       <div className="max-w-md mx-auto px-2 sm:px-6 py-3 flex justify-between items-center text-xs font-medium">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive = item.path === '/' ? location.pathname === '/' : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
           return (
             <button
               key={item.path}
