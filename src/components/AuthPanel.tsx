@@ -2,12 +2,18 @@ import { FormEvent, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
-export type AuthView = 'sign_in' | 'sign_up';
+export type AuthView = 'sign_in' | 'sign_up' | 'forgot_password';
 
 interface AuthPanelProps {
   view: AuthView;
   onViewChange: (view: AuthView) => void;
 }
+
+const AUTH_HEADER: Record<AuthView, { icon: string; title: string; subtitle: string }> = {
+  sign_in: { icon: 'fa-arrow-right-to-bracket', title: 'Acesse sua conta', subtitle: 'Entre para continuar no BS Clube.' },
+  sign_up: { icon: 'fa-user-plus', title: 'Crie sua conta', subtitle: 'Cadastre-se para participar dos bolões.' },
+  forgot_password: { icon: 'fa-key', title: 'Redefinir senha', subtitle: 'Enviaremos um link para você criar uma nova senha.' },
+};
 
 const authLabelClassName = 'auth-field-label';
 const authInputClassName = 'auth-field-input';
@@ -65,6 +71,14 @@ function signInErrorMessage(message: string) {
   }
   if (normalizedMessage.includes('email not confirmed')) return 'Confirme seu e-mail antes de entrar.';
   return 'Não foi possível entrar. Tente novamente.';
+}
+
+function resetErrorMessage(message: string) {
+  const normalizedMessage = message.toLowerCase();
+  if (normalizedMessage.includes('rate limit') || normalizedMessage.includes('too many')) {
+    return 'Muitas solicitações. Aguarde alguns minutos e tente novamente.';
+  }
+  return 'Não foi possível enviar o link de recuperação. Tente novamente.';
 }
 
 function SignInForm() {
@@ -222,45 +236,116 @@ function SignUpForm() {
   );
 }
 
+function ForgotPasswordForm({ onBackToSignIn }: { onBackToSignIn: () => void }) {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError('Informe um e-mail válido.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: new URL('/redefinir-senha', window.location.origin).href,
+    });
+    setIsSubmitting(false);
+    if (resetError) {
+      setError(resetErrorMessage(resetError.message));
+      return;
+    }
+    setIsSent(true);
+  };
+
+  if (isSent) {
+    return (
+      <div className="space-y-4">
+        <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300" role="status">
+          Se existir uma conta com este e-mail, enviamos um link para redefinir a senha. Confira sua caixa de entrada e o spam.
+        </p>
+        <button type="button" onClick={onBackToSignIn} className={authSubmitClassName}>Voltar para o login</button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="auth-form" noValidate>
+      {error && <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300" role="alert">{error}</p>}
+      <div>
+        <label htmlFor="forgot-email" className={authLabelClassName}>E-mail</label>
+        <input id="forgot-email" type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" placeholder="seu@email.com" className={authInputClassName} />
+      </div>
+      <button type="submit" disabled={isSubmitting} className={authSubmitClassName}>
+        {isSubmitting ? 'Enviando...' : 'Enviar link de recuperação'}
+      </button>
+      <button type="button" onClick={onBackToSignIn} className="w-full text-center text-sm font-bold text-emerald-400 hover:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400/70">
+        Voltar para o login
+      </button>
+    </form>
+  );
+}
+
 export default function AuthPanel({ view, onViewChange }: AuthPanelProps) {
   const { accessNotice } = useAuth();
+  const header = AUTH_HEADER[view];
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl border border-slate-800 bg-slate-950/80 p-1" role="tablist" aria-label="Autenticação">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === 'sign_in'}
-          onClick={() => onViewChange('sign_in')}
-          className={`rounded-xl px-4 py-3 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-400/70 ${view === 'sign_in' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
-        >
-          Login
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === 'sign_up'}
-          onClick={() => onViewChange('sign_up')}
-          className={`rounded-xl px-4 py-3 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-400/70 ${view === 'sign_up' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
-        >
-          Criar conta
-        </button>
-      </div>
+      {view !== 'forgot_password' && (
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl border border-slate-800 bg-slate-950/80 p-1" role="tablist" aria-label="Autenticação">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'sign_in'}
+            onClick={() => onViewChange('sign_in')}
+            className={`rounded-xl px-4 py-3 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-400/70 ${view === 'sign_in' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'sign_up'}
+            onClick={() => onViewChange('sign_up')}
+            className={`rounded-xl px-4 py-3 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-emerald-400/70 ${view === 'sign_up' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            Criar conta
+          </button>
+        </div>
+      )}
 
-      <section className="auth-panel glass-card rounded-3xl border border-slate-800 p-6 shadow-2xl sm:p-8" aria-label={view === 'sign_in' ? 'Login' : 'Criar conta'}>
+      <section className="auth-panel glass-card rounded-3xl border border-slate-800 p-6 shadow-2xl sm:p-8" aria-label={header.title}>
         <div className="mb-6 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-2xl text-white shadow-lg shadow-emerald-950/40" aria-hidden="true">
-            <i className={`fa-solid ${view === 'sign_in' ? 'fa-arrow-right-to-bracket' : 'fa-user-plus'}`} />
+            <i className={`fa-solid ${header.icon}`} />
           </div>
-          <h1 className="mt-4 font-heading text-2xl font-black text-white">{view === 'sign_in' ? 'Acesse sua conta' : 'Crie sua conta'}</h1>
-          <p className="mt-2 text-sm text-slate-400">{view === 'sign_in' ? 'Entre para continuar no BS Clube.' : 'Cadastre-se para participar dos bolões.'}</p>
+          <h1 className="mt-4 font-heading text-2xl font-black text-white">{header.title}</h1>
+          <p className="mt-2 text-sm text-slate-400">{header.subtitle}</p>
         </div>
 
         {accessNotice && (
           <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300" role="alert">{accessNotice}</p>
         )}
-        {view === 'sign_in' ? <SignInForm /> : <SignUpForm />}
+        {view === 'sign_in' && (
+          <>
+            <SignInForm />
+            <button
+              type="button"
+              onClick={() => onViewChange('forgot_password')}
+              className="mt-4 w-full text-center text-sm font-bold text-emerald-400 hover:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+            >
+              Esqueci minha senha
+            </button>
+          </>
+        )}
+        {view === 'sign_up' && <SignUpForm />}
+        {view === 'forgot_password' && <ForgotPasswordForm onBackToSignIn={() => onViewChange('sign_in')} />}
       </section>
     </div>
   );

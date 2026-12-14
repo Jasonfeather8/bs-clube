@@ -3,6 +3,7 @@ import AppLayout from './layouts/AppLayout';
 import AdminLayout from './layouts/AdminLayout';
 import { RequireAdmin, RequireAuth } from './components/RouteGuards';
 import AuthPage from './pages/Auth';
+import RedefinirSenha from './pages/RedefinirSenha';
 
 import HomeLogada from './pages/HomeLogada';
 import SelecaoDezenas from './pages/SelecaoDezenas';
@@ -23,6 +24,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<AuthPage view="sign_in" />} />
       <Route path="/cadastro" element={<AuthPage view="sign_up" />} />
+      <Route path="/recuperar-senha" element={<AuthPage view="forgot_password" />} />
+      <Route path="/redefinir-senha" element={<RedefinirSenha />} />
 
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomeLogada />} />
