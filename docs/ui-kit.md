@@ -48,8 +48,8 @@ Guia visual da interface. É a fonte de verdade para criar ou reestilizar qualqu
 | `.btn-outline` | Ação contornada verde. |
 | `.status-live` / `.status-done` / `.status-warn` | Selos de estado (em andamento / finalizado / aguardando). |
 | `.progress-track` / `.progress-fill` | Barra de progresso verde. |
-| `.lottery-ball` (+ `.selected`) | Dezena da grade (quadrado arredondado; verde quando marcada). |
-| `.slot-ball` (+ `.filled`) | Dezena da cartela atual. |
+| `.lottery-ball` (+ `.selected`) | Dezena da grade: círculo de 44px (38px no mobile), verde quando marcada. |
+| `.slot-ball` (+ `.filled`) | Dezena da cartela atual: círculo de 40px (32px no mobile). |
 | `.rank-ball` (+ `.match`) | Dezena compacta nas tabelas de ranking. |
 | `.glass-card` / `.glass-header` | Painéis translúcidos legados (mantidos). |
 

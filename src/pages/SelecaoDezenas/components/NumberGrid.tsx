@@ -89,7 +89,7 @@ export default function NumberGrid({
       </div>
 
       <div className="panel rounded-2xl p-4 sm:p-6">
-        <div className="grid grid-cols-10 justify-items-stretch gap-1.5 sm:gap-3">
+        <div className="grid grid-cols-6 justify-items-center gap-x-2 gap-y-3 sm:grid-cols-10 sm:gap-x-3 sm:gap-y-4">
           {Array.from({ length: totalBalls }, (_, i) => i + 1).map((num) => {
             const isSelected = selectedNumbers.includes(num);
             return (
