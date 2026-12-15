@@ -15,50 +15,36 @@ export default function ResultadosBottomBar({
   const navigate = useNavigate();
 
   return (
-    <div className="fixed bottom-[68px] left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-4 py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
+    <div className="panel fixed bottom-[68px] left-0 right-0 z-30 rounded-none border-x-0 border-b-0 px-4 py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+      <div className="mx-auto flex max-w-7xl items-center justify-between">
         {authMode === 'guest' ? (
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-slate-900 rounded-full border border-slate-800 flex items-center justify-center text-slate-500">
-                <i className="fa-solid fa-user-lock"></i>
+          <div className="flex w-full items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-line bg-brand-surface-2 text-brand-muted">
+                <i className="fa-solid fa-user-lock" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">
-                  Faça parte
-                </p>
-                <p className="text-sm font-bold text-white">Cadastre-se para jogar</p>
+                <p className="micro-label">Faça parte</p>
+                <p className="text-sm font-bold text-brand-text">Cadastre-se para jogar</p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onOpenGuestModal}
-              className="bg-gradient-to-r from-emerald-500 to-brand-accent text-slate-950 font-black py-2.5 px-5 rounded-xl text-xs shadow-lg shadow-emerald-950/50 cursor-pointer"
-            >
+            <button type="button" onClick={onOpenGuestModal} className="btn-primary px-5 py-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright">
               CRIAR CONTA
             </button>
           </div>
         ) : (
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-slate-900 rounded-full border border-slate-800 flex items-center justify-center text-emerald-400">
-                <i className="fa-solid fa-wallet"></i>
+          <div className="flex w-full items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-line bg-brand-surface-2 text-brand-green-bright">
+                <i className="fa-solid fa-wallet" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">
-                  Seu Saldo
-                </p>
-                <p className="text-sm font-bold text-white">
-                  R$ {balanceTotal.toFixed(2).replace('.', ',')}
-                </p>
+                <p className="micro-label">Seu Saldo</p>
+                <p className="text-sm font-bold text-brand-text">R$ {balanceTotal.toFixed(2).replace('.', ',')}</p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/carteira')}
-              className="bg-gradient-to-r from-emerald-500 to-brand-accent text-slate-950 font-black py-2.5 px-6 rounded-xl text-xs shadow-lg shadow-emerald-950/50 flex items-center space-x-1.5 cursor-pointer"
-            >
-              <i className="fa-solid fa-plus"></i>
+            <button type="button" onClick={() => navigate('/carteira')} className="btn-primary flex items-center gap-1.5 px-6 py-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright">
+              <i className="fa-solid fa-plus" aria-hidden="true" />
               <span>DEPOSITAR</span>
             </button>
           </div>

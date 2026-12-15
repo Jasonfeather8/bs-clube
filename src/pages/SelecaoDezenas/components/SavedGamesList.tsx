@@ -19,39 +19,39 @@ export default function SavedGamesList({
   if (savedGames.length === 0) return null;
 
   return (
-    <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
-      <div className="flex justify-between items-center border-b border-slate-800/80 pb-3">
+    <div className="panel space-y-4 rounded-2xl p-5 sm:p-6">
+      <div className="panel-header -mx-5 -mt-5 flex items-center justify-between rounded-t-2xl px-5 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <div className="flex items-center space-x-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <h4 className="font-heading font-black text-white text-base">
+          <span className="section-bar" aria-hidden="true"></span>
+          <h4 className="section-title text-base">
             Seus Jogos Selecionados ({savedGames.length})
           </h4>
         </div>
         <button
           type="button"
           onClick={onClearAllGames}
-          className="text-xs text-red-400 hover:text-red-300 font-semibold transition flex items-center space-x-1 cursor-pointer"
+          className="flex items-center space-x-1 text-xs font-semibold text-brand-red transition hover:text-brand-red/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
         >
-          <i className="fa-solid fa-trash-arrow-up"></i>
+          <i className="fa-solid fa-trash-arrow-up" aria-hidden="true"></i>
           <span>Limpar todos os jogos</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+      <div className="grid max-h-72 grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
         {savedGames.map((game, index) => (
           <div
             key={game.id}
-            className="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3 flex justify-between items-center transition group"
+            className="flex items-center justify-between rounded-xl border border-brand-line bg-brand-surface-2 p-3 transition hover:border-brand-line-strong"
           >
             <div className="flex items-center space-x-3">
-              <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-950 px-2 py-1 rounded">
+              <span className="rounded-lg bg-brand-bg px-2 py-1 font-mono text-[11px] font-bold text-brand-muted">
                 #{String(index + 1).padStart(2, '0')}
               </span>
               <div className="flex space-x-1">
                 {game.numbers.map((n) => (
                   <span
                     key={n}
-                    className="w-6 h-6 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center justify-center font-mono"
+                    className="flex h-6 w-6 items-center justify-center rounded-md border border-brand-green/30 bg-brand-green/20 font-mono text-[11px] font-bold text-brand-green-bright"
                   >
                     {n.toString().padStart(2, '0')}
                   </span>
@@ -61,10 +61,10 @@ export default function SavedGamesList({
             <button
               type="button"
               onClick={() => onRemoveGame(game.id)}
-              className="text-slate-500 hover:text-red-400 w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center transition cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-brand-muted transition hover:bg-brand-bg hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
               title="Remover jogo"
             >
-              <i className="fa-solid fa-xmark text-xs"></i>
+              <i className="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
             </button>
           </div>
         ))}

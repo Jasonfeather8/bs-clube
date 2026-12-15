@@ -17,24 +17,26 @@ function formatCurrency(value: number) {
 
 export default function PoolResultSummary({ result, fallbackDrawDate = '' }: PoolResultSummaryProps) {
   const items = [
-    { label: 'Jogo', value: result.poolName || '—', icon: 'fa-ticket', iconColor: 'text-emerald-300' },
-    { label: 'Data do Sorteio', value: formatDate(result.drawDate || fallbackDrawDate), icon: 'fa-calendar-days', iconColor: 'text-emerald-300' },
-    { label: 'Participantes', value: result.participants.toLocaleString('pt-BR'), icon: 'fa-users', iconColor: 'text-emerald-300' },
-    { label: 'Prêmio', value: formatCurrency(result.winners[0]?.amount ?? result.prizeTotal), icon: 'fa-gift', iconColor: 'text-amber-300' },
+    { label: 'Jogo', value: result.poolName || '—', icon: 'fa-ticket', iconColor: 'text-brand-green-bright' },
+    { label: 'Data do Sorteio', value: formatDate(result.drawDate || fallbackDrawDate), icon: 'fa-calendar-days', iconColor: 'text-brand-green-bright' },
+    { label: 'Participantes', value: result.participants.toLocaleString('pt-BR'), icon: 'fa-users', iconColor: 'text-brand-green-bright' },
+    { label: 'Prêmio', value: formatCurrency(result.winners[0]?.amount ?? result.prizeTotal), icon: 'fa-gift', iconColor: 'text-brand-amber' },
   ];
 
   return (
-    <section aria-labelledby="pool-result-summary-title" className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3 sm:grid-cols-4 sm:gap-4 sm:p-4">
+    <section aria-labelledby="pool-result-summary-title" className="panel overflow-hidden">
       <h2 id="pool-result-summary-title" className="sr-only">Resumo do resultado</h2>
-      {items.map((item) => (
-        <div key={item.label} className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/50 p-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15"><i className={`fa-solid ${item.icon} ${item.iconColor}`} aria-hidden="true"></i></span>
-          <div className="min-w-0">
-            <p className="text-[10px] uppercase text-slate-500">{item.label}</p>
-            <p className="truncate text-sm font-bold text-white" title={item.value}>{item.value}</p>
+      <div className="grid grid-cols-1 divide-y divide-brand-line/60 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        {items.map((item) => (
+          <div key={item.label} className="flex min-w-0 items-center gap-3 px-4 py-4 sm:px-3 lg:px-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-green/12"><i className={`fa-solid ${item.icon} ${item.iconColor}`} aria-hidden="true"></i></span>
+            <div className="min-w-0">
+              <p className="micro-label">{item.label}</p>
+              <p className="truncate text-sm font-bold text-brand-text" title={item.value}>{item.value}</p>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }

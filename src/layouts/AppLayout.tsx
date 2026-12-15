@@ -4,7 +4,7 @@ import BottomNav from '../components/BottomNav';
 
 export default function AppLayout() {
   return (
-    <div className="min-h-screen bg-brand-dark text-slate-50 font-sans flex flex-col relative selection:bg-emerald-500 selection:text-slate-950">
+    <div className="min-h-screen bg-brand-bg text-brand-text font-sans flex flex-col relative selection:bg-brand-green selection:text-[#04170c]">
       <AppHeader />
       <div className="flex-1 w-full">
         <Outlet />

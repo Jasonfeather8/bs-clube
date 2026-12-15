@@ -66,10 +66,10 @@ export default function SelecaoDezenas() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen relative">
+    <div className="relative flex min-h-screen flex-col bg-brand-bg text-brand-text">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-slate-950 px-6 py-3 rounded-2xl font-bold text-sm shadow-2xl flex items-center space-x-2 animate-bounce">
+        <div className="fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center space-x-2 rounded-2xl bg-brand-green px-6 py-3 text-sm font-bold text-[#04170c] shadow-2xl animate-bounce motion-reduce:animate-none">
           <i className="fa-solid fa-circle-check"></i>
           <span>{toastMessage}</span>
         </div>
@@ -112,6 +112,7 @@ export default function SelecaoDezenas() {
       <BottomConfirmationBar
         totalGamesCount={totalGamesCount}
         totalPrice={totalPrice}
+        gamePrice={bolao?.cotaPrice ?? 0}
         selectedNumbersCount={selectedNumbers.length}
         savedGamesCount={savedGames.length}
         requiredNumbers={numberLimit}

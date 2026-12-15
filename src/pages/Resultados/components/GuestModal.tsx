@@ -14,28 +14,22 @@ export default function GuestModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="glass-card w-full max-w-sm rounded-3xl border border-brand-accent/40 p-6 sm:p-8 space-y-5 relative shadow-2xl text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-bg/85 p-4 backdrop-blur-md">
+      <div role="dialog" aria-modal="true" aria-labelledby="guest-modal-title" className="panel relative w-full max-w-sm space-y-5 p-6 text-center shadow-2xl sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center cursor-pointer transition"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-brand-surface-2 text-brand-muted transition hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
         >
-          <i className="fa-solid fa-xmark"></i>
+          <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-brand-accent flex items-center justify-center font-bold text-2xl mx-auto">
-          <i className="fa-solid fa-user-plus"></i>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-green/20 bg-brand-green/10 text-2xl font-bold text-brand-green-bright">
+          <i className="fa-solid fa-user-plus" aria-hidden="true" />
         </div>
-        <h3 className="font-heading text-xl font-extrabold text-white">Criar Conta Rápida</h3>
-        <p className="text-xs text-slate-300">
-          Cadastre-se rapidamente para realizar depósitos, fazer apostas e resgatar prêmios no Pix.
-        </p>
-        <button
-          type="button"
-          onClick={onOpenLogin}
-          className="w-full bg-gradient-to-r from-emerald-500 to-brand-accent text-slate-950 font-black py-3.5 rounded-xl text-sm mt-2 cursor-pointer hover:opacity-95 transition"
-        >
+        <h3 id="guest-modal-title" className="font-heading text-xl font-extrabold text-brand-text">Criar Conta Rápida</h3>
+        <p className="text-xs text-brand-muted">Cadastre-se rapidamente para realizar depósitos, fazer apostas e resgatar prêmios no Pix.</p>
+        <button type="button" onClick={onOpenLogin} className="btn-primary mt-2 w-full py-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright">
           ENTRAR OU CRIAR CONTA
         </button>
       </div>

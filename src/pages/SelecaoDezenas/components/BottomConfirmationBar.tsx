@@ -3,6 +3,7 @@ import React from 'react';
 interface BottomConfirmationBarProps {
   totalGamesCount: number;
   totalPrice: number;
+  gamePrice: number;
   selectedNumbersCount: number;
   savedGamesCount: number;
   requiredNumbers: number;
@@ -12,6 +13,7 @@ interface BottomConfirmationBarProps {
 export default function BottomConfirmationBar({
   totalGamesCount,
   totalPrice,
+  gamePrice,
   selectedNumbersCount,
   savedGamesCount,
   requiredNumbers,
@@ -28,32 +30,34 @@ export default function BottomConfirmationBar({
   };
 
   return (
-    <div className="fixed bottom-[68px] left-0 w-full bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-4 py-4 sm:px-6 z-40">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex flex-col items-center sm:items-start w-full sm:w-auto">
-          <div className="flex items-center space-x-3">
-            <span className="text-xs text-slate-400">Total de Jogos:</span>
-            <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-xs font-black">
-              {totalGamesCount} {totalGamesCount === 1 ? 'Jogo' : 'Jogos'}
+    <div className="fixed bottom-[68px] left-0 z-40 w-full border-t border-brand-line bg-brand-bg/95 px-4 py-4 backdrop-blur-md sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+        <div className="flex w-full flex-col items-center sm:w-auto sm:items-start">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+            <span className="micro-label">Valor do Jogo</span>
+            <span className="font-mono font-bold text-brand-text">
+              R$ {gamePrice.toFixed(2).replace('.', ',')}
             </span>
-            <span className="text-slate-500">•</span>
-            <span className="text-xs text-slate-400">Total:</span>
-            <span className="font-heading font-black text-lg text-emerald-400">
+            <span className="micro-label">Total</span>
+            <span className="font-mono font-bold text-brand-green-bright">
               R$ {totalPrice.toFixed(2).replace('.', ',')}
             </span>
+            <span className="chip rounded-full">
+              {totalGamesCount} {totalGamesCount === 1 ? 'Jogo' : 'Jogos'}
+            </span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1">{getSubtitle()}</span>
+          <span className="mt-1 text-center text-[10px] text-brand-muted sm:text-left">{getSubtitle()}</span>
         </div>
 
-        <div className="flex items-center space-x-3 w-full sm:w-auto">
+        <div className="flex w-full items-center space-x-3 sm:w-auto">
           <button
             type="button"
             disabled={totalGamesCount === 0}
             onClick={onConfirm}
-            className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3.5 px-8 rounded-xl text-sm font-black transition flex justify-center items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:shadow-none transform active:scale-95 cursor-pointer"
+            className="btn-primary flex w-full items-center justify-center space-x-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
-            <i className="fa-solid fa-check"></i>
-            <span>CONFIRMAR JOGO</span>
+            <i className="fa-solid fa-check" aria-hidden="true"></i>
+            <span>Confirmar Jogo</span>
           </button>
         </div>
       </div>

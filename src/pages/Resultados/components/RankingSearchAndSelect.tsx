@@ -17,72 +17,56 @@ export default function RankingSearchAndSelect({
   onSearchChange,
 }: RankingSearchAndSelectProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const selectedGame = games.find((g) => g.id === selectedGameId);
+  const selectedGame = games.find((game) => game.id === selectedGameId);
   const hasGames = games.length > 0;
-  const selectorLabel = !hasGames
-    ? 'Nenhum bolão disponível'
-    : selectedGame
-      ? selectedGame.nome
-      : 'Selecione o Bolão';
+  const selectorLabel = !hasGames ? 'Nenhum bolão disponível' : selectedGame ? selectedGame.nome : 'Selecione o Bolão';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-3">
-        <div className="flex items-center space-x-2">
-          <div className="w-1.5 h-4 bg-brand-gold rounded-full"></div>
-          <h2 className="font-heading text-lg font-bold text-white">Ranking do Bolão</h2>
+    <div className="panel overflow-visible">
+      <div className="panel-header flex flex-wrap items-center justify-between gap-3 rounded-t-2xl px-4 py-4 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span className="section-bar" aria-hidden="true" />
+          <h2 className="section-title text-base sm:text-lg">Ranking do Bolão</h2>
         </div>
 
-        {/* Dynamic Bolão Selector */}
         <div className="relative">
+          <label className="sr-only" htmlFor="ranking-pool-select">Selecionar bolão para o ranking</label>
           <button
+            id="ranking-pool-select"
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             disabled={!hasGames}
-            className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-[220px] transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+            aria-haspopup="listbox"
+            aria-expanded={isDropdownOpen}
+            aria-label={`Bolão selecionado: ${selectorLabel}`}
+            className="chip flex max-w-[min(20rem,calc(100vw-3rem))] items-center gap-2 px-3 py-2 text-xs transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <div className="flex items-center space-x-2">
-              <i className="fa-solid fa-layer-group text-brand-gold text-xs"></i>
-              <span className="text-xs font-bold text-brand-gold">
-                {selectorLabel}
-              </span>
-            </div>
-            <i
-              className={`fa-solid fa-chevron-down text-slate-500 text-[10px] transition-transform duration-200 ${
-                isDropdownOpen ? 'rotate-180' : ''
-              }`}
-            ></i>
+            <i className="fa-solid fa-trophy shrink-0" aria-hidden="true" />
+            <span className="truncate">{selectorLabel}</span>
+            <i className={`fa-solid fa-chevron-down shrink-0 text-[10px] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {isDropdownOpen && (
             <>
-              <div
-                className="fixed inset-0 z-20"
-                onClick={() => setIsDropdownOpen(false)}
-              ></div>
-              <div className="absolute right-0 mt-1.5 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-30 space-y-1">
-                <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-500">
-                  Bolões Disponíveis
-                </div>
-                {games.map((g) => (
+              <button type="button" aria-label="Fechar lista de bolões" className="fixed inset-0 z-20 cursor-default" onClick={() => setIsDropdownOpen(false)} />
+              <div role="listbox" aria-label="Bolões disponíveis" className="absolute right-0 z-30 mt-2 max-h-72 w-64 overflow-y-auto rounded-xl border border-brand-line bg-brand-surface p-1.5 shadow-2xl">
+                <div className="px-2.5 py-2 micro-label">Bolões disponíveis</div>
+                {games.map((game) => (
                   <button
-                    key={g.id}
+                    key={game.id}
                     type="button"
+                    role="option"
+                    aria-selected={game.id === selectedGameId}
                     onClick={() => {
-                      onSelectGame(g.id);
+                      onSelectGame(game.id);
                       setIsDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
-                      g.id === selectedGameId
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright ${
+                      game.id === selectedGameId ? 'bg-brand-green/15 text-brand-green-bright' : 'text-brand-text hover:bg-brand-surface-2'
                     }`}
                   >
-                    <span className="truncate">{g.nome}</span>
-                    <span className="text-[10px] text-brand-gold font-bold ml-2">
-                      R$ {g.buyIn}
-                    </span>
+                    <span className="truncate">{game.nome}</span>
+                    <span className="shrink-0 font-mono text-[10px] font-bold text-brand-muted">R$ {game.buyIn}</span>
                   </button>
                 ))}
               </div>
@@ -91,36 +75,37 @@ export default function RankingSearchAndSelect({
         </div>
       </div>
 
-      {!hasGames && (
-        <div
-          role="status"
-          className="flex items-center space-x-2 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-xs text-slate-400"
-        >
-          <i className="fa-regular fa-circle-question text-slate-500"></i>
-          <span>Nenhum bolão disponível. Assim que houver bolões cadastrados, eles aparecerão aqui.</span>
-        </div>
-      )}
-
-      {/* Participant Search Input */}
-      <div className="relative">
-        <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          disabled={!hasGames}
-          placeholder={hasGames ? 'Procurar participante...' : 'Nenhum bolão disponível'}
-          className="w-full bg-slate-950/80 border border-slate-800 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-accent transition shadow-inner disabled:cursor-not-allowed disabled:opacity-60"
-        />
-        {searchTerm && (
-          <button
-            type="button"
-            onClick={() => onSearchChange('')}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs"
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+      <div className="p-4 sm:px-5">
+        {!hasGames && (
+          <div role="status" className="mb-3 flex items-center gap-2 rounded-xl border border-brand-line bg-brand-surface-2 px-4 py-3 text-xs text-brand-muted">
+            <i className="fa-regular fa-circle-question text-brand-dim" aria-hidden="true" />
+            <span>Nenhum bolão disponível. Assim que houver bolões cadastrados, eles aparecerão aqui.</span>
+          </div>
         )}
+
+        <div className="relative">
+          <label className="sr-only" htmlFor="ranking-participant-search">Procurar participante no ranking</label>
+          <i className="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" aria-hidden="true" />
+          <input
+            id="ranking-participant-search"
+            type="text"
+            value={searchTerm}
+            onChange={(event) => onSearchChange(event.target.value)}
+            disabled={!hasGames}
+            placeholder="Procurar participante…"
+            className="w-full rounded-xl border border-brand-line bg-brand-surface-2 py-3 pl-11 pr-11 text-sm text-brand-text placeholder:text-brand-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright disabled:cursor-not-allowed disabled:opacity-60"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label="Limpar busca"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-brand-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
+            >
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

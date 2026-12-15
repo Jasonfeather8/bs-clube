@@ -35,7 +35,7 @@ export default function MetricsOverview({ metrics, isLoading }: MetricsOverviewP
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Total Arrecadado
           </span>
-          <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-brand-teal/10 text-brand-teal flex items-center justify-center">
             <i className="fa-solid fa-wallet"></i>
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function MetricsOverview({ metrics, isLoading }: MetricsOverviewP
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Apostadores Ativos
           </span>
-          <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-brand-green/15 text-brand-green-bright flex items-center justify-center">
             <i className="fa-solid fa-users"></i>
           </div>
         </div>

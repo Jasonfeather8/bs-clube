@@ -34,7 +34,7 @@ function formatDate(value: string) {
 function statusLabel(status: string, currentRound = 0) {
   switch (status) {
     case 'open':
-      return { label: 'Aberto', className: 'bg-blue-500/10 text-blue-400 border-blue-500/20' };
+      return { label: 'Aberto', className: 'bg-brand-green/10 text-brand-green-bright border-brand-green/20' };
     case 'late_registration':
       return { label: 'Reg. Tardio', className: 'bg-amber-500/10 text-amber-400 border-amber-500/20' };
     case 'closed':

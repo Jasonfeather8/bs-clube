@@ -21,6 +21,11 @@
 - Keep pages focused on composition and page-level behavior. Extract reusable or page-specific pieces into components rather than creating large monolithic pages.
 - Use the existing service layer for data access. Components should not duplicate service calls or embed domain data-fetching logic when a service or hook already exists.
 
+## Design system (UI)
+
+- The visual identity — palette, tokens, component classes (`panel`, `section-title`, `btn-primary`, `status-*`, `lottery-ball`, …) and the per-screen layout rules — is documented in `docs/ui-kit.md`. Read it before creating or restyling any screen and keep new screens consistent with it.
+- The `slate`, `emerald` and `amber` Tailwind scales are remapped in `src/index.css` to the BS Club palette; prefer the semantic `brand-*` tokens in new code.
+
 ## Library usage rules
 
 - Use **React** for component composition, local state, lifecycle behavior, and event handling. Prefer function components and hooks; do not add a new state library for local component state.

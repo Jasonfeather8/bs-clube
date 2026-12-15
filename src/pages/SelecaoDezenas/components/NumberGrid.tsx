@@ -25,71 +25,71 @@ export default function NumberGrid({
 
   return (
     <div id="selecao-de-numeros" className="scroll-mt-24">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-4">
+      <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2 className="font-heading text-lg font-black text-white uppercase tracking-wide flex items-center">
-            Monte seu Jogo
-            <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded ml-2 normal-case font-medium">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="section-bar" aria-hidden="true"></span>
+            <h2 className="section-title text-lg">MONTE SEU JOGO</h2>
+            <span className="text-[11px] font-bold text-brand-amber">
               {requiredNumbers} Dezenas (1 a {totalBalls})
             </span>
-          </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          </div>
+          <p className="mt-0.5 text-xs text-brand-muted">
             Toque no número para marcar ou gere surpresinhas automáticas
           </p>
         </div>
 
-        {/* Ações de Surpresinha e Limpar */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onGenerateSurpresinha}
-            className="flex items-center space-x-1.5 border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+            className="btn-amber inline-flex items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
             title={`Gera ${requiredNumbers} dezenas aleatórias na cartela atual`}
           >
-            <i className="fa-solid fa-wand-magic-sparkles"></i>
+            <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
             <span>Surpresinha</span>
           </button>
 
-          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-0.5">
+          <div className="flex items-center gap-1 rounded-full border border-brand-line bg-brand-surface-2 p-0.5">
             <button
               type="button"
               onClick={() => onAddSurpresinhasBulk(1)}
-              className="px-2.5 py-1.5 text-xs text-slate-300 hover:text-white font-semibold hover:bg-slate-800 rounded-lg transition cursor-pointer"
+              className="rounded-full border border-brand-line bg-brand-surface-2 px-2.5 py-1.5 text-xs font-semibold text-brand-muted transition hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
               title="Gera e adiciona 1 jogo de surpresinha"
             >
               +1 Jogo
             </button>
             <button
               type="button"
-              onClick={() => onAddSurpresinhasBulk(3)}
-              className="px-2.5 py-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-bold hover:bg-slate-800 rounded-lg transition cursor-pointer"
-              title="Gera e adiciona 3 jogos de surpresinha"
+              onClick={() => onAddSurpresinhasBulk(2)}
+              className="rounded-full px-2.5 py-1.5 text-xs font-bold text-brand-green-bright transition hover:bg-brand-green/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
+              title="Gera e adiciona 2 jogos de surpresinha"
             >
-              +3 Jogos
+              +2 Jogos
             </button>
             <button
               type="button"
-              onClick={() => onAddSurpresinhasBulk(5)}
-              className="px-2.5 py-1.5 text-xs text-amber-400 hover:text-amber-300 font-bold hover:bg-slate-800 rounded-lg transition cursor-pointer"
-              title="Gera e adiciona 5 jogos de surpresinha"
+              onClick={() => onAddSurpresinhasBulk(4)}
+              className="rounded-full border border-brand-line bg-brand-surface-2 px-2.5 py-1.5 text-xs font-semibold text-brand-muted transition hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
+              title="Gera e adiciona 4 jogos de surpresinha"
             >
-              +5 Jogos
+              +4 Jogos
             </button>
           </div>
 
           <button
             type="button"
             onClick={onClearCurrentSelection}
-            className="flex items-center space-x-1.5 border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-line px-3 py-2 text-xs font-medium text-brand-muted transition hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright"
           >
-            <i className="fa-solid fa-trash-can"></i>
+            <i className="fa-solid fa-trash-can" aria-hidden="true"></i>
             <span className="hidden sm:inline">Limpar</span>
           </button>
         </div>
       </div>
 
-      <div className="bg-slate-950/80 border border-slate-800/80 rounded-[2rem] p-5 sm:p-8 shadow-2xl shadow-black/40">
-        <div className="grid grid-cols-6 sm:grid-cols-10 gap-x-2 gap-y-3 sm:gap-x-3 sm:gap-y-4 justify-items-center">
+      <div className="panel rounded-2xl p-4 sm:p-6">
+        <div className="grid grid-cols-10 justify-items-stretch gap-1.5 sm:gap-3">
           {Array.from({ length: totalBalls }, (_, i) => i + 1).map((num) => {
             const isSelected = selectedNumbers.includes(num);
             return (
@@ -97,7 +97,7 @@ export default function NumberGrid({
                 type="button"
                 key={num}
                 onClick={() => onToggleNumber(num)}
-                className={`lottery-ball cursor-pointer ${isSelected ? 'selected' : ''}`}
+                className={`lottery-ball cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright ${isSelected ? 'selected' : ''}`}
                 aria-pressed={isSelected}
               >
                 {num.toString().padStart(2, '0')}
@@ -106,26 +106,18 @@ export default function NumberGrid({
           })}
         </div>
 
-        {/* Ação rápida para adicionar o volante marcado aos jogos */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-3">
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-slate-400">Cartela atual:</span>
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-brand-line/60 pt-5 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs text-brand-muted">Cartela atual:</span>
             <div className="flex space-x-1.5">
               {Array.from({ length: requiredNumbers }, (_, i) => {
                 const num = selectedNumbers[i];
-                return num ? (
+                return (
                   <div
                     key={i}
-                    className="w-7 h-7 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center shadow-md animate-scaleIn"
+                    className={`slot-ball ${num ? 'filled animate-scaleIn motion-reduce:animate-none' : 'text-brand-dim'}`}
                   >
-                    {num.toString().padStart(2, '0')}
-                  </div>
-                ) : (
-                  <div
-                    key={i}
-                    className="w-7 h-7 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-600 font-mono"
-                  >
-                    --
+                    {num ? num.toString().padStart(2, '0') : '--'}
                   </div>
                 );
               })}
@@ -136,10 +128,10 @@ export default function NumberGrid({
             type="button"
             disabled={!isCardComplete}
             onClick={onAddCurrentGame}
-            className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-emerald-400 hover:text-emerald-300 font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center justify-center space-x-2 cursor-pointer active:scale-95"
+            className="btn-outline flex w-full items-center justify-center space-x-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-bright disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
-            <i className="fa-solid fa-plus"></i>
-            <span>Adicionar este Jogo à Lista (+1 Cota)</span>
+            <i className="fa-solid fa-plus" aria-hidden="true"></i>
+            <span>Adicionar este jogo à lista (1 Cota)</span>
           </button>
         </div>
       </div>

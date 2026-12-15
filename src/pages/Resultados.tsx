@@ -1,6 +1,6 @@
 import React from 'react';
 import { useResultadosRanking } from './Resultados/hooks/useResultadosRanking';
-import OfficialDrawsCarousel from './Resultados/components/OfficialDrawsCarousel';
+import { Big10Panel } from './Resultados/components/Big10Panel';
 import RankingSearchAndSelect from './Resultados/components/RankingSearchAndSelect';
 import RankingList from './Resultados/components/RankingList';
 import ResultadosBottomBar from './Resultados/components/ResultadosBottomBar';
@@ -27,78 +27,58 @@ export default function Resultados() {
     openLogin,
     isLoading,
   } = useResultadosRanking();
-  const activeDraw = draws.find((draw) => draw.id === (selectedDrawId || draws[0]?.id));
   const ownPrizeTotal = ownPrizeAwards.reduce((total, award) => total + award.amount, 0);
   const ownPrizeHits = [...new Set(ownPrizeAwards.map((award) => award.hits))].sort((a, b) => a - b);
 
   return (
-    <div className="min-h-screen flex flex-col pb-40 relative">
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+    <div className="relative flex min-h-screen flex-col pb-40">
+      <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pt-6 sm:px-6 lg:px-8">
         {ownPrizeAwards.length > 0 && (
-          <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100" role="status" aria-live="polite">
+          <div className="rounded-2xl border border-brand-amber/40 bg-brand-amber/10 p-4 text-brand-amber-soft" role="status" aria-live="polite">
             <div className="flex items-start gap-3">
-              <i className="fa-solid fa-trophy text-amber-300 mt-0.5" aria-hidden="true"></i>
+              <i className="fa-solid fa-trophy mt-0.5 text-brand-amber" aria-hidden="true"></i>
               <div>
                 <p className="font-bold">Você tem um prêmio neste bolão!</p>
-                <p className="text-sm text-amber-100/80 mt-1">Valor total: R$ {ownPrizeTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · {ownPrizeAwards.length} aposta(s) premiada(s) com {ownPrizeHits.join(', ')} acerto(s).</p>
+                <p className="mt-1 text-sm text-brand-amber-soft/80">Valor total: R$ {ownPrizeTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · {ownPrizeAwards.length} aposta(s) premiada(s) com {ownPrizeHits.join(', ')} acerto(s).</p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Sorteios Oficiais Caixa (Concursos dinâmicos com dezenas sorteadas) */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-1.5 h-4 bg-emerald-500 rounded-full"></div>
-              <h2 className="font-heading text-lg font-bold text-white">
-                Sorteios Oficiais Caixa
-              </h2>
-            </div>
-            {activeDraw && (
-              <span className="text-[11px] text-slate-400">
-                Sorteio selecionado:{' '}
-                <strong className="text-emerald-400">{activeDraw.concurso}</strong>
-              </span>
-            )}
-          </div>
-
-          <OfficialDrawsCarousel
+        <section aria-label="Sorteios oficiais">
+          <Big10Panel
             rounds={draws}
-            activeDrawId={selectedDrawId || draws[0]?.id}
-            onSelectDraw={(id) => setSelectedDrawId(id)}
+            activeDrawId={selectedDrawId || draws[0]?.id || ''}
+            onSelectDraw={setSelectedDrawId}
             isLoading={isLoading}
+            title={activeGame?.nome || 'Sorteios Oficiais'}
+            officialNumbers={rankingOfficialNumbers}
           />
         </section>
 
-        {/* Seção de Ranking dos Participantes no Bolão */}
-        <section className="space-y-4">
+        <section className="space-y-4" aria-label="Ranking do Bolão">
           <RankingSearchAndSelect
             games={games}
             selectedGameId={selectedGameId}
-            onSelectGame={(id) => setSelectedGameId(id)}
+            onSelectGame={setSelectedGameId}
             searchTerm={searchTerm}
-            onSearchChange={(term) => setSearchTerm(term)}
+            onSearchChange={setSearchTerm}
           />
-
           <RankingList ranking={ranking} officialNumbers={rankingOfficialNumbers} isLoading={isLoading} searchTerm={searchTerm} game={activeGame} />
         </section>
       </main>
 
-      {/* Floating Bottom Bar (Saldo / Acesso) */}
       <ResultadosBottomBar
         authMode={authMode}
         balanceTotal={balanceTotal}
         onOpenGuestModal={() => setIsGuestModalOpen(true)}
       />
 
-      {/* Modal de Cadastro Rápido para Visitantes */}
       <GuestModal
         isOpen={isGuestModalOpen}
         onClose={() => setIsGuestModalOpen(false)}
         onOpenLogin={openLogin}
       />
-
     </div>
   );
 }
